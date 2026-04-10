@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Famous Quotes – Results</title>
+  <link href="css/style.css" rel="stylesheet">
+
+</head>
+
+<body>
+
+  <header>
+    <a href="/">← Home</a>
+    <div class="title-block">
+      <h1>Famous <span>Quotes</span></h1>
+      <% if (searchType && searchTerm) { %>
+        <p>
+          <%= searchType %>: "<%= searchTerm %>"
+        </p>
+        <% } else if (searchType) { %>
+          <p>Browsing by <%= searchType %>
+          </p>
+          <% } %>
+    </div>
+  </header>
+
+  <% if (typeof error !=='undefined' && error) { %>
+    <div class="error-banner">
+      <%= error %>
+    </div>
+    <% } %>
+
+      <div class="results-meta">
+        <%= rows.length %> quote<%= rows.length !==1 ? 's' : '' %> found
+      </div>
+
+      <div class="quote-list">
+        <% if (rows.length===0) { %>
+          <div class="empty">
+            <p>No quotes found. Try a different search.</p>
+          </div>
+          <% } %>
+
+            <% for (let i of rows) { %>
+              <div class="quote-card">
+                <div class="quote-text">"<%= i.quote %>"</div>
+                <div class="quote-footer">
+                  <button class="author-link authorNames" data-author-id="<%= i.authorId %>">
+                    <%= i.firstName %>
+                      <%= i.lastName %>
+                  </button>
+                  <% if (typeof i.likes !=='undefined' && i.likes !==null) { %>
+                    <span class="likes-badge">
+                      <%= i.likes.toLocaleString() %>
+                    </span>
+                    <% } %>
+                </div>
+              </div>
+              <% } %>
+      </div>
+
+      <!-- AUTHOR MODAL -->
+      <dialog id="authorModal">
+        <div class="modal-header">
+          <h2 id="authorName">Author Info</h2>
+          <button class="modal-close" id="closeModal" aria-label="Close">✕</button>
+        </div>
+        <div class="modal-body">
+          <img id="authorPicture" src="" alt="Author portrait" onerror="this.style.display='none'">
+          <div id="authorDetails"></div>
+        </div>
+      </dialog>
+
+      <script>
+        // Animate cards with staggered delay
+        document.querySelectorAll('.quote-card').forEach((el, i) => {
+          el.style.setProperty('--i', i);
+        });
+
+        // Close modal
+        document.getElementById('closeModal').addEventListener('click', () => {
+          document.getElementById('authorModal').close();
+        });
+
+        // Author click → fetch and show modal
+        document.querySelectorAll('.authorNames').forEach(btn => {
+          btn.addEventListener('click', async function () {
+            const authorId = this.getAttribute('data-author-id');
+            try {
+              const response = await fetch('/api/author/' + authorId);
+              const data = await response.json();
+              const author = data[0];
+
+              document.getElementById('authorName').textContent = author.firstName + ' ' + author.lastName;
+
+              const img = document.getElementById('authorPicture');
+              img.src = author.portrait || '';
+              img.style.display = author.portrait ? 'block' : 'none';
+
+              // Build detail rows
+              const details = document.getElementById('authorDetails');
+              details.innerHTML = '';
+              const fields = [
+                { label: 'Born', value: author.dob },
+                { label: 'Died', value: author.dod },
+                { label: 'Nationality', value: author.nationality },
+                { label: 'Profession', value: author.profession },
+              ];
+              fields.forEach(f => {
+                if (f.value) {
+                  details.innerHTML += `
+                <div class="detail-row">
+                  <span class="detail-label">${f.label}</span>
+                  <span class="author-detail">${f.value}</span>
+                </div>`;
+                }
+              });
+
+              document.getElementById('authorModal').showModal();
+            } catch (e) {
+              console.error('Error loading author info', e);
+            }
+          });
+        });
+      </script>
+
+</body>
+
+</html>

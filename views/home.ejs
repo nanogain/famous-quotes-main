@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Famous Quotes</title>
+  <link href="css/style.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <header>
+    <h1>Famous <span>Quotes</span></h1>
+    <p>Search through wisdom across the ages</p>
+  </header>
+
+  <main>
+
+    <!-- KEYWORD SEARCH -->
+    <div class="card wide">
+      <div class="card-label">Search</div>
+      <h2>By Keyword</h2>
+      <form id="keywordForm" action="/searchByKeyword" method="GET">
+        <input type="text" name="keyword" id="keywordInput">
+        <div class="error-msg" id="keywordError"> Keyword must be at least 3 characters.</div>
+        <button type="submit">Search Quotes</button>
+      </form>
+    </div>
+
+    <!-- AUTHOR SEARCH -->
+    <div class="card">
+      <div class="card-label">Browse</div>
+      <h2>By Author</h2>
+      <form action="/searchByAuthor" method="GET">
+        <select name="authorId">
+          <% for (let a of authors) { %>
+            <option value="<%= a.authorId %>">
+              <%= a.firstName %>
+                <%= a.lastName %>
+            </option>
+            <% } %>
+        </select>
+        <button type="submit">Find Author's Quotes</button>
+      </form>
+    </div>
+
+    <!-- CATEGORY SEARCH -->
+    <div class="card">
+      <div class="card-label">Browse</div>
+      <h2>By Category</h2>
+      <form action="/searchByCategory" method="GET">
+        <select name="category">
+          <% for (let c of categories) { %>
+            <option value="<%= c.category %>">
+              <%= c.category %>
+            </option>
+            <% } %>
+        </select>
+        <button type="submit">Find Category Quotes</button>
+      </form>
+    </div>
+
+    <!-- LIKES RANGE SEARCH -->
+    <div class="card wide">
+      <div class="card-label">Filter</div>
+      <h2>By Likes Range</h2>
+      <form action="/searchByLikes" method="GET">
+        <div class="row">
+          <input type="number" name="minLikes" placeholder="Min likes" min="0" value="0">
+          <span>to</span>
+          <input type="number" name="maxLikes" placeholder="Max likes" min="0" value="10000">
+        </div>
+        <button type="submit">Search by Likes</button>
+      </form>
+    </div>
+
+  </main>
+
+  <script>
+    const form = document.getElementById('keywordForm');
+    const input = document.getElementById('keywordInput');
+    const errMsg = document.getElementById('keywordError');
+
+    form.addEventListener('submit', function (e) {
+      if (input.value.trim().length < 3) {
+        e.preventDefault();
+        errMsg.style.display = 'block';
+        input.focus();
+      } else {
+        errMsg.style.display = 'none';
+      }
+    });
+
+    input.addEventListener('input', function () {
+      if (input.value.trim().length >= 3) errMsg.style.display = 'none';
+    });
+  </script>
+
+</body>
+
+</html>
